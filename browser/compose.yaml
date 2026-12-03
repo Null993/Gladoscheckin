@@ -12,7 +12,7 @@ services:
     pull_policy: build
     container_name: glados-browser
     platform: linux/amd64
-    restart: unless-stopped
+    restart: always
     init: true
     shm_size: 1gb
     mem_limit: 2g
