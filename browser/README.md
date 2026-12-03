@@ -17,7 +17,7 @@
 
 ### 配置局域网和外网链接
 
-1. 局域网继续使用青龙的 `GLADOS_BROWSER_URL=http://192.0.2.10:8093`。
+1. 青龙的 `GLADOS_BROWSER_URL` 填 `http://192.0.2.10:8093`，将示例中的文档专用地址 `192.0.2.10` 换成 NAS 的实际局域网 IP。
 2. 在绿联创建外网 HTTPS 应用入口，目标设为 NAS 的 **8093**，不是 8094。该入口需要支持 WebSocket，保留 Host 或 X-Forwarded-Host。管理页、验证截图和 noVNC 都由同一个入口提供。
 3. 得到类似 `https://app-xxxxx-xxxx.cn77.ugdocker.link` 的真实地址后，**在青龙环境变量**新增 `GLADOS_BROWSER_PUBLIC_URL`，值填该 HTTPS 地址，不填密码、查询参数或末尾路径。你此前提供的是示例，本项目不会把它当成已配置地址。
 
@@ -68,7 +68,7 @@ GLADOS_VNC_PASSWORD=自己的8位字母数字密码
 GLADOS_ORIGIN=https://glados.one
 ```
 
-中文是占位说明，请替换。调用密钥至少 32 个无空格 ASCII 字符，推荐生成 48～64 位字母数字。VNC 协议仅使用前 8 字节，本版要求恰好 8 位，避免悄悄截断长密钥。Cookie、GLaDOS 密码和验证码不写入 `.env`。
+将 `192.0.2.10` 换成 NAS 的实际局域网 IP，并将中文占位值换成自己的密钥和密码。调用密钥至少 32 个无空格 ASCII 字符，推荐生成 48～64 位字母数字。VNC 协议仅使用前 8 字节，本版要求恰好 8 位，避免悄悄截断长密钥。Cookie、GLaDOS 密码和验证码不写入 `.env`。
 
 域名支持 `glados.one`、`glados.rocks`、`glados.cloud` 的 HTTPS 地址。保存会话后保持域名不变；换域名需要重新登录。当前证据指向设备不匹配，不要求迁移域名。
 
@@ -85,7 +85,7 @@ docker compose logs --tail=40
 
 ## 首次在 NAS 浏览器登录
 
-1. 打开 `http://192.0.2.10:8093/`（按实际 IP 修改）。认证框用户名填 **glados**，密码填 **GLADOS_BROWSER_TOKEN** 的长密钥。
+1. 打开 `http://192.0.2.10:8093/`（将示例 IP 换成 NAS 的实际局域网 IP）。认证框用户名填 **glados**，密码填 **GLADOS_BROWSER_TOKEN** 的长密钥。
 2. 账号编号用 **1**，点击「启动登录浏览器」。
 3. 点击「打开远程浏览器」。noVNC 的连接密码填 **GLADOS_VNC_PASSWORD**。启动期间可能先看到空白桌面；当前 NAS 的 Chrome 冷启动可能仍需约 136 秒，请等待状态更新。
 4. 在远程 Chromium 中登录 GLaDOS，自行输入账号、密码/邮箱验证码并完成验证，确认进入账号页。**浏览器实际运行在 NAS 上，观看远程桌面的 Windows 电脑不会改变它的 Linux 身份。**
@@ -104,7 +104,7 @@ docker compose logs --tail=40
 | `GLADOS_MODE` | `browser` |
 | `GLADOS_BROWSER_SESSION` | `profile` |
 | `GLADOS_BROWSER_PROFILES` | `1`，多账号例如 `1,2` |
-| `GLADOS_BROWSER_URL` | `http://192.0.2.10:8093`，按实际 IP 填写 |
+| `GLADOS_BROWSER_URL` | `http://192.0.2.10:8093`，将示例 IP 换成 NAS 的实际局域网 IP |
 | `GLADOS_BROWSER_TOKEN` | 与容器 .env 的长密钥一致 |
 | `GLADOS_BROWSER_TIMEOUT` | 可选，profile 默认 `420` 秒，范围 60～600 |
 
