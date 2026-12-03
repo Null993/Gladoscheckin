@@ -20,6 +20,8 @@ services:
     pids_limit: 256
     ports:
       - "${NAS_IP:?Set NAS_IP in .env}:8093:8093"
+      # UGREENlink's host-side forwarder also needs a local endpoint.
+      - "127.0.0.1:8093:8093"
       - "${NAS_IP:?Set NAS_IP in .env}:8094:8094"
     volumes:
       - glados-browser-data:/data

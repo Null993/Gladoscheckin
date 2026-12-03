@@ -21,6 +21,10 @@
 2. 在绿联创建外网 HTTPS 应用入口，目标设为 NAS 的 **8093**，不是 8094。该入口需要支持 WebSocket，保留 Host 或 X-Forwarded-Host。管理页、验证截图和 noVNC 都由同一个入口提供。
 3. 得到类似 `https://app-xxxxx-xxxx.cn77.ugdocker.link` 的真实地址后，**在青龙环境变量**新增 `GLADOS_BROWSER_PUBLIC_URL`，值填该 HTTPS 地址，不填密码、查询参数或末尾路径。你此前提供的是示例，本项目不会把它当成已配置地址。
 
+从已用 UGREENlink ID 登录的 UGOS 网页打开 Docker → 容器 → `glados-browser` → 快速访问，选 `8093:8093` 获取实际地址。第一次打开可能先跳转到绿联登录。在同一浏览器访问外网地址的 `/health`，应返回 `"service": "glados-browser"` 和 `"ok": true`。如果内网 `/health` 正常、已登录的外网 `/health` 报 `failed to forward request`，检查实际部署的 Compose 在原有局域网 8093 映射之外，是否包含 `"127.0.0.1:8093:8093"`。这条映射给 NAS 本机的转发程序提供回环入口。补上后重新部署原项目，保留 `glados-browser-data` 数据卷。外网 `/health` 通过后，再用「打开远程浏览器」验证 WebSocket。
+
+如果已有 `glados-browser:local` 镜像且只修改了端口，在 NAS 部署目录运行 `docker compose up -d --no-build --pull never` 即可复用镜像。使用绿联项目面板时，如果重新部署进入镜像构建，可暂时注释 `build:` 配置块并将 `pull_policy` 改为 `never`，未来更新镜像时恢复构建配置。
+
 通知中的远程界面地址格式为 `入口/desktop/vnc.html?autoconnect=true&resize=scale&path=desktop/websockify`，无需再为 8094 建第二个外网入口。浏览器使用原 Basic 认证（glados / 调用密钥），VNC 仍要求独立的 8 位密码；任何链接都不携带这些凭据。外网 URL 只用于通知，不改变 NAS 浏览器的出站地址或登录设备。
 
 `GLADOS_BROWSER_PUBLIC_URL` 尚未配置时，通知明确说明外网入口缺失，并保留局域网地址，不会生成假外网链接。此变量放在青龙里即可，不需要修改容器 `.env`。
@@ -91,7 +95,7 @@ docker compose logs --tail=40
 
 多账号逐个选择编号 2、3 等登录保存，最多 20 个；各编号目录隔离。登录最长 15 分钟，期间青龙会提示服务忙，完成保存后再运行签到。日常任务运行时不要通过远程桌面操作该浏览器。
 
-8093、8094 绑定 NAS 局域网地址。需要外网接管时，通过下文的 HTTPS 绿联应用入口转发到 8093；不要直接将 8094 或 5900 裸露到公网。5900 只监听容器内回环地址。
+8093 同时绑定 NAS 局域网地址和 NAS 本机回环地址，8094 绑定局域网地址。外网接管通过 HTTPS 绿联入口转发 8093。5900 只监听容器内回环地址。
 
 ## 青龙环境变量
 
